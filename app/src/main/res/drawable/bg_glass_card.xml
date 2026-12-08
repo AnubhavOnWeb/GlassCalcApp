@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multi-layered iOS smoked glass card with top specular edge highlight (API 14+ safe) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer Rim & Translucent Glass Body -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#303038"
+                android:centerColor="#222228"
+                android:endColor="#1B1B21" />
+            <corners android:radius="26dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#24FFFFFF" />
+        </shape>
+    </item>
+    <!-- Subtle Inset Top Highlight -->
+    <item
+        android:left="2dp"
+        android:right="2dp"
+        android:top="1dp"
+        android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <corners android:radius="25dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#18FFFFFF" />
+        </shape>
+    </item>
+</layer-list>
