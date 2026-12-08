@@ -1,0 +1,877 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#09090D">
+
+    <!-- Warm Ambient Radial Glow (Top-Right Studio Light) -->
+    <View
+        android:id="@+id/ambient_warm_glow"
+        android:layout_width="320dp"
+        android:layout_height="320dp"
+        android:layout_gravity="top|right"
+        android:layout_marginTop="-70dp"
+        android:layout_marginRight="-80dp" />
+
+    <!-- ===================================================================
+         MAIN CALCULATOR SHELL
+         =================================================================== -->
+    <LinearLayout
+        android:id="@+id/app_shell"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingTop="12dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="16dp">
+
+        <!-- Top Instrument Bar (STD | HEX Segmented Pill + Vault Lock + History) -->
+        <RelativeLayout
+            android:id="@+id/header_bar"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="10dp">
+
+            <!-- Segmented Pill Switcher (STD / HEX) -->
+            <FrameLayout
+                android:id="@+id/seg_mode_toggle"
+                android:layout_width="108dp"
+                android:layout_height="30dp"
+                android:layout_alignParentLeft="true"
+                android:layout_centerVertical="true"
+                android:padding="2dp">
+
+                <View
+                    android:id="@+id/seg_thumb"
+                    android:layout_width="50dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="left|center_vertical" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/seg_std"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="STD"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/seg_hex"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="HEX"
+                        android:textColor="#7AF5F5F7"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Right Controls: Lock Vault & History Drawer -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_lock_vault"
+                    android:layout_width="38dp"
+                    android:layout_height="30dp"
+                    android:layout_marginRight="8dp"
+                    android:gravity="center"
+                    android:text="LOCK"
+                    android:textColor="#C4F5F5F7"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_history_toggle"
+                    android:layout_width="38dp"
+                    android:layout_height="30dp"
+                    android:gravity="center"
+                    android:text="HIST"
+                    android:textColor="#C4F5F5F7"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </RelativeLayout>
+
+        <!-- Glass Display Card (Swipe L/R: DEL, Swipe Up: HIST, Swipe Down: AC, Double-Tap: Copy) -->
+        <LinearLayout
+            android:id="@+id/display_card"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginBottom="12dp"
+            android:layout_weight="2.5"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:paddingLeft="20dp"
+            android:paddingTop="14dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="12dp">
+
+            <!-- Top Meta Row: Telemetry / Mode Hint + Expression Line -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tac_telemetry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="SWIPE L/R: DEL"
+                    android:textColor="#5CF5F5F7"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/expression_line"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="start"
+                    android:gravity="right"
+                    android:singleLine="true"
+                    android:text=""
+                    android:textColor="#8AF5F5F7"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Main Thin-Weight Digital Readout -->
+            <TextView
+                android:id="@+id/main_readout"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-thin"
+                android:gravity="right|center_vertical"
+                android:singleLine="true"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="54sp" />
+
+            <!-- Subtle Gesture Hint Footer -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/gesture_hint_left"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="↑ HIST   ↓ AC"
+                    android:textColor="#47F5F5F7"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/gesture_hint_right"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2X TAP: COPY"
+                    android:textColor="#47F5F5F7"
+                    android:textSize="9sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Hacker Cyberdeck Bitwise Strip (Hidden in STD, Visible in HEX) -->
+        <LinearLayout
+            android:id="@+id/tac_strip"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="9dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btn_radix_mode"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:padding="0dp"
+                android:text="0xHEX"
+                android:textColor="#00E676"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_bit_not"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:padding="0dp"
+                android:text="~NOT"
+                android:textColor="#A7F3D0"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_bit_shl"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:padding="0dp"
+                android:text="&lt;&lt;1"
+                android:textColor="#A7F3D0"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_bit_shr"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:padding="0dp"
+                android:text="&gt;&gt;1"
+                android:textColor="#A7F3D0"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_bit_xor"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:padding="0dp"
+                android:text="XOR"
+                android:textColor="#A7F3D0"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_bit_and"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:padding="0dp"
+                android:text="AND"
+                android:textColor="#A7F3D0"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 5-Row Glassmorphic Keypad Grid -->
+        <LinearLayout
+            android:id="@+id/keypad_wrap"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="6.5"
+            android:orientation="vertical">
+
+            <!-- Row 1: AC, +/-, %, ÷ -->
+            <LinearLayout
+                android:id="@+id/key_row_1"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/key_ac"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:text="AC"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp" />
+
+                <Button
+                    android:id="@+id/key_sign"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:text="+/-"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp" />
+
+                <Button
+                    android:id="@+id/key_percent"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:text="%"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp" />
+
+                <Button
+                    android:id="@+id/key_div"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="÷"
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp" />
+            </LinearLayout>
+
+            <!-- Row 2: 7, 8, 9, × -->
+            <LinearLayout
+                android:id="@+id/key_row_2"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/key_7"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="7"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_8"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="8"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_9"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="9"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_mul"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="×"
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp" />
+            </LinearLayout>
+
+            <!-- Row 3: 4, 5, 6, − -->
+            <LinearLayout
+                android:id="@+id/key_row_3"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/key_4"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="4"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_5"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="5"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_6"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="6"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_sub"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="−"
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp" />
+            </LinearLayout>
+
+            <!-- Row 4: 1, 2, 3, + -->
+            <LinearLayout
+                android:id="@+id/key_row_4"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/key_1"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="1"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_2"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="2"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_3"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="3"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_add"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="+"
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp" />
+            </LinearLayout>
+
+            <!-- Row 5: 0, ., DEL, = -->
+            <LinearLayout
+                android:id="@+id/key_row_5"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/key_0"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="0"
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_dot"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-light"
+                    android:text="."
+                    android:textColor="#F5F5F7"
+                    android:textSize="26sp" />
+
+                <Button
+                    android:id="@+id/key_del"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:text="DEL"
+                    android:textColor="#DCF5F5F7"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/key_eq"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="="
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===================================================================
+         BOTTOM-SHEET HISTORY DRAWER (Swipe Down to Close)
+         =================================================================== -->
+    <LinearLayout
+        android:id="@+id/history_drawer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="56dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_glass_card"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="38dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:background="#38FFFFFF" />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/history_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentLeft="true"
+                android:layout_centerVertical="true"
+                android:text="History (Swipe ↓ to Close)"
+                android:textColor="#E0F5F5F7"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_history_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:paddingLeft="12dp"
+                android:paddingTop="5dp"
+                android:paddingRight="12dp"
+                android:paddingBottom="5dp"
+                android:text="Clear"
+                android:textColor="#FF9F0A"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
+
+        <ListView
+            android:id="@+id/history_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:divider="#00000000"
+            android:dividerHeight="8dp"
+            android:listSelector="#00000000" />
+    </LinearLayout>
+
+    <!-- ===================================================================
+         GESTURE FEEDBACK TOAST PILL
+         =================================================================== -->
+    <TextView
+        android:id="@+id/gesture_toast"
+        android:layout_width="210dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="52dp"
+        android:gravity="center"
+        android:paddingLeft="12dp"
+        android:paddingTop="6dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="6dp"
+        android:text=""
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- ===================================================================
+         5-DIGIT PASSCODE SECURITY VAULT OVERLAY (Passcode: 55555)
+         =================================================================== -->
+    <LinearLayout
+        android:id="@+id/lock_screen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F009090D"
+        android:clickable="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="24dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="20dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:text="Enter Passcode"
+                android:textColor="#F5F5F7"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/lock_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="5-DIGIT SECURITY VAULT"
+                android:textColor="#85F5F5F7"
+                android:textSize="11sp" />
+
+            <LinearLayout
+                android:id="@+id/pin_dots_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/pin_dot_0"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp" />
+
+                <View
+                    android:id="@+id/pin_dot_1"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp" />
+
+                <View
+                    android:id="@+id/pin_dot_2"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp" />
+
+                <View
+                    android:id="@+id/pin_dot_3"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp" />
+
+                <View
+                    android:id="@+id/pin_dot_4"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Passcode Keypad -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/pin_1"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="1"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_2"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="2"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_3"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="3"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/pin_4"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="4"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_5"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="5"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_6"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="6"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/pin_7"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="7"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_8"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="8"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_9"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="9"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/pin_clr"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="CLR"
+                    android:textColor="#B8F5F5F7"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/pin_0"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="10dp"
+                    android:layout_weight="1"
+                    android:text="0"
+                    android:textColor="#F5F5F7"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/pin_del"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="DEL"
+                    android:textColor="#B8F5F5F7"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>
