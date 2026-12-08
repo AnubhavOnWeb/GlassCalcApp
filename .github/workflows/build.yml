@@ -3,8 +3,6 @@ name: Build Android 4 Debug APK
 on:
   push:
     branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -33,11 +31,13 @@ jobs:
           distribution: 'temurin'
           java-version: '8'
 
-      - name: Download Gradle 4.10.3 & Build Debug APK
-        run: |
-          wget -q https://gradle.org
-          unzip -q gradle-4.10.3-bin.zip
-          ./gradle-4.10.3/bin/gradle assembleDebug --stacktrace
+      - name: Setup Gradle 4.10.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '4.10.3'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload app-debug.apk Artifact
         uses: actions/upload-artifact@v4
